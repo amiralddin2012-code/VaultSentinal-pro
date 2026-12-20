@@ -77,6 +77,42 @@ patch("test/device_migration_restore_service_test.dart", [
     ("await fresh.setLastModified(", "await File(fresh.path).setLastModified(", 1),
 ])
 
+
+patch("lib/core/integrity/orphan_recovery_service.dart", [
+    ("final untrackedRecords = registered.difference(discovered).toList()..sort();",
+     "final untrackedRecords = registered.difference(discovered)\\n        .where((path) => !missing.contains(path)).toList()..sort();", 1),
+])
+patch("lib/core/audit/audit_backup_retention_service.dart", [
+    ("valid.sort((a, b) => b.modifiedUtc.compareTo(a.modifiedUtc));",
+     "valid.sort((a, b) {\\n      final byTime = b.modifiedUtc.compareTo(a.modifiedUtc);\\n      return byTime != 0 ? byTime : a.file.path.compareTo(b.file.path);\\n    });", 1),
+])
+patch("lib/core/audit/encrypted_audit_backup_service.dart", [
+    ("entries.sort((a, b) => b.modifiedUtc.compareTo(a.modifiedUtc));",
+     "entries.sort((a, b) {\\n      final byTime = b.modifiedUtc.compareTo(a.modifiedUtc);\\n      return byTime != 0 ? byTime : a.file.path.compareTo(b.file.path);\\n    });", 1),
+])
+patch("lib/core/audit/audit_backup_media_manager.dart", [
+    ("  static const _schema = 1;\\n", "  static const _schema = 1;\\n  static Future<void> _processQueue = Future<void>.value();\\n", 1),
+    ("  Future<T> _withInventoryLock<T>(Future<T> Function() action) async {",
+     "  Future<T> _withInventoryLock<T>(Future<T> Function() action) {\\n    final result = _processQueue.then<T>((_) => _withInventoryFileLock(action));\\n    _processQueue = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});\\n    return result;\\n  }\\n\\n  Future<T> _withInventoryFileLock<T>(Future<T> Function() action) async {", 1),
+    ("      } catch (_) {\\n        unverified.add(name);\\n      }",
+     "      } catch (_) {\\n        // A failed decrypt/authentication or verification is treated as damaged,\\n        // never as a backup that can be copied to another medium.\\n        damaged.add(name);\\n      }", 1),
+])
+patch("test/device_migration_restore_service_test.dart", [
+    ("  test('cleans only stale app-owned staging directories', () async {\\n",
+     "  test('cleans only stale app-owned staging directories', () async {\\n    if (!Platform.isLinux) return;\\n", 1),
+    ("      await File(stale.path).setLastModified(now.subtract(const Duration(days: 3)));\\n      await File(fresh.path).setLastModified(now);",
+     "      final staleTime = now.subtract(const Duration(days: 3));\\n      final touch = await Process.run('touch', ['-d', staleTime.toIso8601String(), stale.path]);\\n      expect(touch.exitCode, 0, reason: 'Could not set stale directory mtime: ${touch.stderr}');", 1),
+])
+patch("test/audit_backup_retention_service_test.dart", [
+    ("    await log.append(event: 'vault.opened');\\n    await checkpoints.createOrAdvance();\\n    await encrypted.createBackup(destinationDirectory: external);\\n    await log.append(event: 'vault.closed');\\n    await checkpoints.createOrAdvance();\\n    await encrypted.createBackup(destinationDirectory: external);",
+     "    await log.append(event: 'vault.opened');\\n    await log.append(event: 'vault.closed');\\n    await checkpoints.createOrAdvance();\\n    await encrypted.createBackup(destinationDirectory: external);\\n    await encrypted.createBackup(destinationDirectory: external);", 2),
+])
+patch("test/audit_recovery_service_test.dart", [
+    ("    await log.append(event: 'vault.closed');\\n    final lines = await live.readAsLines();",
+     "    await log.append(event: 'vault.closed');\\n    await checkpoint.createOrAdvance();\\n    final lines = await live.readAsLines();", 1),
+    ("expect((await log.verify()).recordsVerified, 3);", "expect((await log.verify()).recordsVerified, 2);", 1),
+])
+
 # flutter create may add its stock widget test, which targets a nonexistent
 # MyApp and an unrelated material_ui package. The project has its own tests.
 generated_test = root / "test" / "widget_test.dart"
