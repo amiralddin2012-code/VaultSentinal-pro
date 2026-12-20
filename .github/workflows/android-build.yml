@@ -120,6 +120,25 @@ jobs:
           print(next(line for line in updated.splitlines() if line.strip().startswith("intl:")))
           PY
 
+          # riverpod_generator 2.6.x pulls analyzer/macros versions that conflict
+          # with hive_generator 2.0.1 on the stable Dart SDK. Use compatible 2.4.x.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("pubspec.yaml")
+          content = path.read_text(encoding="utf-8")
+          updated, count = re.subn(
+              r"(?m)^(\\s*riverpod_generator:\\s*)\\^2\\.6\\.2\\s*$",
+              r"\\g<1>^2.4.0",
+              content,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("Expected exactly one riverpod_generator ^2.6.2 dependency to update")
+          path.write_text(updated, encoding="utf-8")
+          print(next(line for line in updated.splitlines() if line.strip().startswith("riverpod_generator:")))
+          PY
+
       - name: Generate Android platform if absent
         run: |
           if [ ! -d android ]; then
