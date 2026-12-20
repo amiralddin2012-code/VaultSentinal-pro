@@ -11,6 +11,7 @@ on:
       - "android/**"
       - "VaultSentinel-v34-migration-fault-recovery-proprietary.zip"
       - ".github/workflows/android-build.yml"
+      - ".github/scripts/**"
 
 permissions:
   contents: read
