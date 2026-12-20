@@ -210,7 +210,7 @@ jobs:
               gradle.write_text(content.rstrip() + "\\n" + block + "\\n", encoding="utf-8")
           print(f"Configured plugin compileSdk override in {gradle}")
           PY
-          cat android/build.gradle
+          if [ -f android/build.gradle.kts ]; then cat android/build.gradle.kts; else cat android/build.gradle; fi
 
       - name: Resolve dependencies
         run: flutter pub get
