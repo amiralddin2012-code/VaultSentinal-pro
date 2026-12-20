@@ -67,7 +67,7 @@ patch("lib/presentation/screens/home/home_screen.dart", [
 ])
 patch("lib/presentation/screens/settings/backup_management_screen.dart", [
     ("import '../../../core/migration/device_migration_restore_service.dart';",
-     "import '../../../core/audit/audit_checkpoint_service.dart';\\nimport '../../../core/migration/device_migration_restore_service.dart';", 1),
+     "import '../../../core/audit/audit_checkpoint_service.dart';\nimport '../../../core/migration/device_migration_restore_service.dart';", 1),
 ])
 patch("lib/core/theme/app_theme.dart", [
     ("cardTheme: CardTheme(", "cardTheme: CardThemeData(", 1),
