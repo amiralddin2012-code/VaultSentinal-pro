@@ -43,7 +43,7 @@ patch("lib/data/repositories/vault_repository.dart", [
     ("import 'package:file_picker/file_picker.dart';",
      "import 'package:file_picker/file_picker.dart' hide FileType;", 1),
     ("rollbackDirectoryPath: rollbackDirectory.absolute.path,",
-     "rollbackDirectoryPath: rollbackDirectory!.absolute.path,", 2),
+     "rollbackDirectoryPath: rollbackDirectory!.absolute.path,", 5),
     ("SecretKey masterKey, String event, {Map<String, Object?> details = const <String, Object?>{}},",
      "SecretKey masterKey, String event, {Map<String, Object?> details = const <String, Object?>{},}",
      1),
