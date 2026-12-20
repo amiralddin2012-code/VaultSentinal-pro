@@ -129,7 +129,7 @@ jobs:
           content = path.read_text(encoding="utf-8")
           updated, count = re.subn(
               r"(?m)^(\s*riverpod_generator:\s*)\^2\.6\.2\s*$",
-              r"\\g<1>^2.4.0",
+              r"\g<1>^2.4.0",
               content,
               count=1,
           )
