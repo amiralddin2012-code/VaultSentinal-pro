@@ -79,6 +79,7 @@ jobs:
 
       - name: Verify Flutter source
         run: |
+          set -euo pipefail
           if [ ! -f pubspec.yaml ]; then
             echo "::error::pubspec.yaml is missing."
             exit 1
@@ -88,10 +89,27 @@ jobs:
             exit 1
           fi
 
+      - name: Normalize Dart SDK constraint
+        run: |
+          set -euo pipefail
+          # v34 declares >=3.24.0, which is not a valid Dart SDK release constraint.
+          # Normalize before Flutter commands that resolve packages.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("pubspec.yaml")
+          content = path.read_text(encoding="utf-8")
+          updated, count = re.subn(r">=3\.24\.0", ">=3.4.0", content, count=1)
+          if count != 1:
+              raise SystemExit("Expected exactly one invalid Dart SDK constraint (>=3.24.0) in pubspec.yaml")
+          path.write_text(updated, encoding="utf-8")
+          print(next(line for line in updated.splitlines() if line.strip().startswith("sdk:")))
+          PY
+
       - name: Generate Android platform if absent
         run: |
           if [ ! -d android ]; then
-            flutter create --platforms=android --org com.vaultsentinel .
+            flutter create --platforms=android --org com.vaultsentinel --no-pub .
           fi
 
       - name: Configure Android minimum SDK (Android 9 / API 28)
@@ -101,14 +119,6 @@ jobs:
           elif [ -f android/app/build.gradle ]; then
             sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 28/' android/app/build.gradle
           fi
-
-      - name: Normalize Dart SDK constraint
-        run: |
-          set -euo pipefail
-          # v34 declares >=3.24.0, a non-existent Dart release line.
-          # The codebase targets Dart 3.x; use the supported 3.4 baseline.
-          sed -i 's/>=3\\.24\\.0/>=3.4.0/' pubspec.yaml
-          grep -n '^  sdk:' pubspec.yaml
 
       - name: Resolve dependencies
         run: flutter pub get
