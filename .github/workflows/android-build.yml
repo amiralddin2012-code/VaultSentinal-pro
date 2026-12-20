@@ -221,8 +221,22 @@ jobs:
       - name: Run tests
         run: flutter test --reporter expanded
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build debug APK (retry transient Maven rate limits)
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "APK build attempt $attempt/3"
+            if flutter build apk --debug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 45))
+              echo "Gradle build failed; waiting ${delay}s before retrying transient repository errors."
+              sleep "$delay"
+            fi
+          done
+          echo "::error::APK build failed after three attempts."
+          exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
