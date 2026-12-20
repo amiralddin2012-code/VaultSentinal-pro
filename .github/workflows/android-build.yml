@@ -9,6 +9,7 @@ on:
       - "pubspec.yaml"
       - "pubspec.lock"
       - "android/**"
+      - "VaultSentinel-v34-migration-fault-recovery-proprietary.zip"
       - ".github/workflows/android-build.yml"
 
 permissions:
@@ -23,15 +24,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      # The repository uses SHA-256 Git object IDs. actions/checkout initializes
+      # a SHA-1 repository and fails with "mismatched algorithms". Download the
+      # GitHub source snapshot instead; this does not require a Git clone.
+      - name: Download repository source snapshot (SHA-256 compatible)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .repo-source
+          curl --fail --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/zipball/${GITHUB_REF_NAME}" \
+            --output /tmp/vaultsentinel-repository.zip
+          unzip -q /tmp/vaultsentinel-repository.zip -d .repo-source
+          SOURCE_ROOT="$(find .repo-source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          if [ -z "$SOURCE_ROOT" ]; then
+            echo "::error::GitHub source snapshot is empty."
+            exit 1
+          fi
+          cp -a "$SOURCE_ROOT"/. .
+          rm -rf .repo-source /tmp/vaultsentinel-repository.zip
 
       - name: Prepare VaultSentinel v34 source
         run: |
+          set -euo pipefail
           ARCHIVE="VaultSentinel-v34-migration-fault-recovery-proprietary.zip"
           if [ -f "$ARCHIVE" ]; then
+            mkdir -p .vaultsentinel-source
             unzip -q -o "$ARCHIVE" -d .vaultsentinel-source
             if [ ! -f .vaultsentinel-source/VaultSentinel/pubspec.yaml ]; then
               echo "::error::The v34 archive does not contain the expected VaultSentinel/pubspec.yaml."
@@ -39,6 +60,9 @@ jobs:
             fi
             cp -a .vaultsentinel-source/VaultSentinel/. .
             rm -rf .vaultsentinel-source
+          else
+            echo "::error::Required v34 source archive is missing from repository root."
+            exit 1
           fi
 
       - name: Set up Java 17
