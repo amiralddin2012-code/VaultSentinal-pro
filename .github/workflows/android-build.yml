@@ -113,7 +113,7 @@ jobs:
           import re
           path = Path("pubspec.yaml")
           content = path.read_text(encoding="utf-8")
-          updated, count = re.subn(r"(?m)^(\\s*intl:\\s*)\\^0\\.19\\.0\\s*$", r"\\g<1>^0.20.3", content, count=1)
+          updated, count = re.subn(r"(?m)^(\s*intl:\s*)\^0\.19\.0\s*$", r"\g<1>^0.20.3", content, count=1)
           if count != 1:
               raise SystemExit("Expected exactly one intl ^0.19.0 dependency to update")
           path.write_text(updated, encoding="utf-8")
