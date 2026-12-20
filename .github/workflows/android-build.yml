@@ -102,6 +102,14 @@ jobs:
             sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 28/' android/app/build.gradle
           fi
 
+      - name: Normalize Dart SDK constraint
+        run: |
+          set -euo pipefail
+          # v34 declares >=3.24.0, a non-existent Dart release line.
+          # The codebase targets Dart 3.x; use the supported 3.4 baseline.
+          sed -i 's/>=3\\.24\\.0/>=3.4.0/' pubspec.yaml
+          grep -n '^  sdk:' pubspec.yaml
+
       - name: Resolve dependencies
         run: flutter pub get
 
