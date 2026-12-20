@@ -207,7 +207,7 @@ jobs:
           """
           marker = "align Android plugin subprojects with compile API 36"
           if marker not in content:
-              gradle.write_text(content.rstrip() + "\\n" + block + "\\n", encoding="utf-8")
+              gradle.write_text(content.rstrip() + "\n" + block + "\n", encoding="utf-8")
           print(f"Configured plugin compileSdk override in {gradle}")
           PY
           if [ -f android/build.gradle.kts ]; then cat android/build.gradle.kts; else cat android/build.gradle; fi
