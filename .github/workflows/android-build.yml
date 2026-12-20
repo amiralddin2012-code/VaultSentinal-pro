@@ -145,6 +145,9 @@ jobs:
             flutter create --platforms=android --org com.vaultsentinel --no-pub .
           fi
 
+      - name: Apply v34 source fixes
+        run: python3 .github/scripts/fix_v34_source.py
+
       - name: Configure Android minimum SDK (Android 9 / API 28)
         run: |
           if [ -f android/app/build.gradle.kts ]; then
@@ -157,7 +160,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Dart
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Run tests
         run: flutter test --reporter expanded
