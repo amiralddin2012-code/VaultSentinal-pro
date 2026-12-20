@@ -1,6 +1,6 @@
 # VaultSentinel
 
-**VaultSentinel** is a free, high-security multi-vault application for Android (iOS coming later).
+**VaultSentinel** is a proprietary, high-security multi-vault application for Android (iOS planned for later).
 
 It acts as a secure **container** that holds multiple independent encrypted vaults.  
 Each vault has its own password / PIN / pattern. The main container also has its own protection.
@@ -56,9 +56,9 @@ lib/
 ## Getting Started
 
 ### Prerequisites
-- Flutter SDK (3.24+)
+- Flutter stable SDK (the Android CI workflow validates the current dependency set)
 - Android Studio / VS Code
-- Android device or emulator (API 26+)
+- Android device or emulator running Android 9 (API 28) or later
 
 ### Installation
 
@@ -104,8 +104,7 @@ flutter run
 
 ## License
 
-This project is currently private / under development.  
-Final license will be decided later (likely GPL-3.0 or MIT + Commons Clause for security tools).
+This project is proprietary software. All rights are reserved by the copyright holder. See the `LICENSE` file for the full English and Arabic terms. No redistribution, modification, or other use is permitted without prior written authorization.
 
 ## Disclaimer
 
