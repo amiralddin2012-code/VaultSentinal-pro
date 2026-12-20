@@ -164,50 +164,12 @@ jobs:
           fi
           grep -E 'compileSdk|compileSdkVersion|minSdk' android/app/build.gradle*
 
-          # Flutter plugins are separate Android subprojects. Some (notably
-          # flutter_plugin_android_lifecycle) declare their own compileSdk 34,
-          # so setting only :app to 36 is insufficient. Raise every Android
-          # library/application subproject to API 36 while preserving minSdk 28.
-          python3 - <<'PY'
-          from pathlib import Path
-          # Flutter stable currently generates Kotlin DSL. Use the Gradle
-          # projectsEvaluated lifecycle hook (not Project.afterEvaluate,
-          # which may be registered too late by the root script).
-          candidates = [Path("android/build.gradle.kts"), Path("android/build.gradle")]
-          gradle = next((p for p in candidates if p.exists()), None)
-          if gradle is None:
-              raise SystemExit("No Android root Gradle build file was generated")
-          content = gradle.read_text(encoding="utf-8")
-          if gradle.suffix == ".kts":
-              block = """
-          // VaultSentinel: enforce compile API 36 on every Android subproject.
-          gradle.projectsEvaluated {
-              subprojects {
-                  val androidExtension = extensions.findByName("android")
-                  if (androidExtension is com.android.build.gradle.BaseExtension) {
-                      androidExtension.compileSdkVersion(36)
-                  }
-              }
-          }
-          """
-          else:
-              block = """
-          // VaultSentinel: enforce compile API 36 on every Android subproject.
-          gradle.projectsEvaluated {
-              subprojects {
-                  def androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      androidExtension.compileSdkVersion 36
-                  }
-              }
-          }
-          """
-          marker = "enforce compile API 36 on every Android subproject"
-          if marker not in content:
-              gradle.write_text(content.rstrip() + "\n" + block + "\n", encoding="utf-8")
-          print(f"Configured plugin compileSdk override in {gradle}")
-          PY
-          if [ -f android/build.gradle.kts ]; then cat android/build.gradle.kts; else cat android/build.gradle; fi
+          # Keep the generated root Gradle file untouched. Plugin projects are
+          # configured from the pub cache; patch their declared compile SDK
+          # before Gradle evaluates them, avoiding late Android DSL mutation.
+          echo "Android app compileSdk is 36; plugin Gradle files will be normalized after pub get."
+          grep -E 'compileSdk|compileSdkVersion|minSdk' android/app/build.gradle*
+
 
       - name: Resolve dependencies
         run: flutter pub get
