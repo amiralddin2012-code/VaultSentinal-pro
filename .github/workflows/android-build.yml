@@ -106,6 +106,20 @@ jobs:
           print(next(line for line in updated.splitlines() if line.strip().startswith("sdk:")))
           PY
 
+          # Current Flutter SDK's flutter_localizations requires intl ^0.20.3.
+          # v34 pins ^0.19.0, which makes pub dependency solving impossible.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("pubspec.yaml")
+          content = path.read_text(encoding="utf-8")
+          updated, count = re.subn(r"(?m)^(\\s*intl:\\s*)\\^0\\.19\\.0\\s*$", r"\\g<1>^0.20.3", content, count=1)
+          if count != 1:
+              raise SystemExit("Expected exactly one intl ^0.19.0 dependency to update")
+          path.write_text(updated, encoding="utf-8")
+          print(next(line for line in updated.splitlines() if line.strip().startswith("intl:")))
+          PY
+
       - name: Generate Android platform if absent
         run: |
           if [ ! -d android ]; then
