@@ -170,8 +170,9 @@ jobs:
           # library/application subproject to API 36 while preserving minSdk 28.
           python3 - <<'PY'
           from pathlib import Path
-          # Flutter stable currently generates Kotlin DSL. Support either DSL
-          # so the plugin-wide compileSdk override is applied reliably.
+          # Flutter stable currently generates Kotlin DSL. Use the Gradle
+          # projectsEvaluated lifecycle hook (not Project.afterEvaluate,
+          # which may be registered too late by the root script).
           candidates = [Path("android/build.gradle.kts"), Path("android/build.gradle")]
           gradle = next((p for p in candidates if p.exists()), None)
           if gradle is None:
@@ -179,9 +180,9 @@ jobs:
           content = gradle.read_text(encoding="utf-8")
           if gradle.suffix == ".kts":
               block = """
-          // VaultSentinel: enforce compile API 36 after Android plugins configure.
-          subprojects {
-              afterEvaluate {
+          // VaultSentinel: enforce compile API 36 on every Android subproject.
+          gradle.projectsEvaluated {
+              subprojects {
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension is com.android.build.gradle.BaseExtension) {
                       androidExtension.compileSdkVersion(36)
@@ -191,19 +192,19 @@ jobs:
           """
           else:
               block = """
-          // VaultSentinel: enforce compile API 36 after Android plugins configure.
-          subprojects {
-              afterEvaluate { project ->
-                  def androidExtension = project.extensions.findByName("android")
+          // VaultSentinel: enforce compile API 36 on every Android subproject.
+          gradle.projectsEvaluated {
+              subprojects {
+                  def androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       androidExtension.compileSdkVersion 36
                   }
               }
           }
           """
-          marker = "align Android plugin subprojects with compile API 36"
+          marker = "enforce compile API 36 on every Android subproject"
           if marker not in content:
-              gradle.write_text(content.rstrip() + "\n" + block + "\n", encoding="utf-8")
+              gradle.write_text(content.rstrip() + "\\n" + block + "\\n", encoding="utf-8")
           print(f"Configured plugin compileSdk override in {gradle}")
           PY
           if [ -f android/build.gradle.kts ]; then cat android/build.gradle.kts; else cat android/build.gradle; fi
