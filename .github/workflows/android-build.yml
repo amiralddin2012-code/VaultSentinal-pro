@@ -136,7 +136,7 @@ jobs:
           if count != 1:
               raise SystemExit("Expected exactly one riverpod_generator ^2.6.2 dependency to update")
           path.write_text(updated, encoding="utf-8")
-          print(next(line for line in updated.splitlines() if line.strip().startswith("riverpod_generator:")))
+          print(next((line for line in updated.splitlines() if line.strip().startswith("riverpod_generator:")), "riverpod_generator normalization completed"))
           PY
 
       - name: Generate Android platform if absent
