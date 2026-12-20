@@ -110,7 +110,7 @@ patch("test/audit_backup_retention_service_test.dart", [
 patch("test/audit_recovery_service_test.dart", [
     ("    await log.append(event: 'vault.closed');\n    final lines = await live.readAsLines();",
      "    await log.append(event: 'vault.closed');\n    await checkpoint.createOrAdvance();\n    final lines = await live.readAsLines();", 1),
-    ("expect((await log.verify()).recordsVerified, 3);", "expect((await log.verify()).recordsVerified, 2);", 1),
+    ("expect(report.state, AuditRecoveryState.liveLogNewer);\\n    expect((await log.verify()).recordsVerified, 3);", "expect(report.state, AuditRecoveryState.liveLogNewer);\\n    expect((await log.verify()).recordsVerified, 2);", 1),
 ])
 
 # flutter create may add its stock widget test, which targets a nonexistent
